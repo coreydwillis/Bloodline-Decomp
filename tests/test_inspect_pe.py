@@ -3,6 +3,7 @@ from pathlib import Path
 import struct
 import tempfile
 import unittest
+from tools.compare_targets import compare
 
 spec = importlib.util.spec_from_file_location("inspect_pe", Path(__file__).resolve().parents[1] / "tools/inspect_pe.py")
 inspect_pe = importlib.util.module_from_spec(spec)
@@ -58,6 +59,23 @@ class InspectTests(unittest.TestCase):
             path.write_bytes(data)
             with self.assertRaises(ValueError):
                 inspect_pe.inspect(path)
+
+    def test_compare_sections_and_executables(self):
+        a = fixture()
+        struct.pack_into("<II", a, 0x98 + 224 + 16, 32, 448)
+        b = bytearray(a)
+        b[450] = 42
+        with tempfile.TemporaryDirectory() as tmp:
+            first, second = Path(tmp) / "a.exe", Path(tmp) / "b.exe"
+            first.write_bytes(a)
+            second.write_bytes(b)
+            result = compare([first, first, second])
+            self.assertTrue(result["comparisons"][0]["sameExecutable"])
+            self.assertTrue(result["comparisons"][0]["sectionsByIndex"][0]["sameRawBytes"])
+            self.assertFalse(result["comparisons"][1]["sameExecutable"])
+            self.assertFalse(result["comparisons"][1]["sectionsByIndex"][0]["sameRawBytes"])
+            with self.assertRaises(ValueError):
+                compare([first])
 
 
 if __name__ == "__main__":

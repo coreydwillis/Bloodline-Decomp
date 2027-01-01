@@ -53,8 +53,20 @@ def inspect(path):
             virtual_size, rva, raw_size, raw_offset = struct.unpack_from("<IIII", section, 8)
             if raw_size and raw_offset + raw_size > size:
                 raise ValueError("Section extends beyond file")
+            section_hash = None
+            if raw_size:
+                stream.seek(raw_offset)
+                remaining = raw_size
+                h = hashlib.sha256()
+                while remaining:
+                    chunk = stream.read(min(remaining, 1024 * 1024))
+                    if not chunk:
+                        raise ValueError("File changed during inspection")
+                    h.update(chunk)
+                    remaining -= len(chunk)
+                section_hash = h.hexdigest()
             sections.append({"name": name, "rva": hex(rva), "virtualSize": virtual_size,
-                             "rawSize": raw_size, "rawOffset": raw_offset})
+                             "rawSize": raw_size, "rawOffset": raw_offset, "rawSha256": section_hash})
     return {"schemaVersion": 1, "filename": path.name, "size": size,
             "sha256": digest.hexdigest(), "machine": {0x14c: "x86", 0x8664: "x64",
             0xaa64: "arm64"}.get(machine, hex(machine)), "format": kind,
