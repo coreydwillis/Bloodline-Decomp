@@ -1,0 +1,19 @@
+# Original game data and local analysis never belong in Git.
+local/
+original/
+build/
+dist/
+*.exe
+*.dll
+*.pdb
+*.lib
+*.obj
+*.bin
+*.iso
+*.zip
+*.7z
+*.gpr
+*.rep/
+__pycache__/
+*.pyc
+.venv/

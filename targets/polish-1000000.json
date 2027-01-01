@@ -1,0 +1,10 @@
+{
+  "id": "polish-1000000",
+  "game": "Bloodline (Zima Software)",
+  "filename": "Bloodline.exe",
+  "sha256": "d2ce3c0bb2b3efa69852ab0a0d237fd159f999cd24a5b71aa0aad4a5ba6781a6",
+  "machine": "x86",
+  "preferredImageBase": "0x400000",
+  "evidence": "Bloodline Launcher Polish MSI inventory; see https://github.com/coreydwillis/Bloodline-Launcher/blob/master/docs/discs.md",
+  "compiler": "unknown"
+}
